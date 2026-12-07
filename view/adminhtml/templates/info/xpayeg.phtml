@@ -1,0 +1,34 @@
+<?php
+/**
+ * @var \XPayEG\Payment\Block\Info $block
+ */
+$paymentTitle = $block->getMethod()->getConfigData('title', $block->getInfo()->getOrder()->getStoreId());
+$rows = [
+    [(string) __('Session:'), $block->getSessionId(), ''],
+    [(string) __('Payment intent:'), $block->getPaymentIntentId(), $block->paymentIntentUrl()],
+    [(string) __('Customer:'), $block->getCustomerId(), ''],
+];
+?>
+<?= $block->escapeHtml($paymentTitle) ?>
+
+<?php if ($block->canViewIds()): ?>
+<table class="data-table admin__table-secondary">
+<?php foreach ($rows as [$label, $value, $url]): ?>
+    <tr>
+        <th><?= $block->escapeHtml($label) ?></th>
+        <td>
+<?php if ('' === $value): ?>
+            <code>&mdash;</code>
+<?php elseif ('' !== $url): ?>
+            <a href="<?= $block->escapeUrl($url) ?>" target="_blank" rel="noopener noreferrer"><code><?= $block->escapeHtml($value) ?></code></a>
+<?php else: ?>
+            <code><?= $block->escapeHtml($value) ?></code>
+<?php endif; ?>
+        </td>
+    </tr>
+<?php endforeach; ?>
+    <tr><td colspan="2"><?= $block->escapeHtml(__('Attempts: %1', $block->getAttempts())) ?></td></tr>
+</table>
+<?php endif; ?>
+
+<?= $block->getChildHtml() ?>

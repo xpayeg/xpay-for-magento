@@ -1,0 +1,36 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <!--
+        Registers this module's checkout config provider, the only path the publishable key,
+        the SDK URL and the checkout endpoint URLs reach the browser through.
+    -->
+    <type name="Magento\Checkout\Model\CompositeConfigProvider">
+        <arguments>
+            <argument name="configProviders" xsi:type="array">
+                <item name="xpayeg_checkout_config_provider" xsi:type="object">XPayEG\Payment\Model\Ui\ConfigProvider</item>
+            </argument>
+        </arguments>
+    </type>
+
+    <!--
+        Apple's domain verification file is answered by a router listed before every core router
+        (core's first is 10), so a URL rewrite or a CMS page at the same address cannot take it.
+        The router asks for the stored file only once the path matches, so it is a proxy.
+    -->
+    <type name="Magento\Framework\App\RouterList">
+        <arguments>
+            <argument name="routerList" xsi:type="array">
+                <item name="xpayeg_apple_domain_file" xsi:type="array">
+                    <item name="class" xsi:type="string">XPayEG\Payment\Controller\Router</item>
+                    <item name="disable" xsi:type="boolean">false</item>
+                    <item name="sortOrder" xsi:type="string">5</item>
+                </item>
+            </argument>
+        </arguments>
+    </type>
+    <type name="XPayEG\Payment\Controller\Router">
+        <arguments>
+            <argument name="appleDomain" xsi:type="object">XPayEG\Payment\Service\AppleDomain\Proxy</argument>
+        </arguments>
+    </type>
+</config>

@@ -1,0 +1,196 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Config:etc/system_file.xsd">
+    <system>
+        <section id="payment" translate="label" type="text" sortOrder="400" showInDefault="1" showInWebsite="1" showInStore="1">
+            <group id="xpayeg" translate="label comment" type="text" sortOrder="5" showInDefault="1" showInWebsite="0" showInStore="0">
+                <label>XPay</label>
+                <comment>Accept cards, ValU and more via XPay (Egypt). Customers pay without leaving your store, and each payment method appears as its own option at checkout.</comment>
+                <!--
+                    These three hold the connected account's keys. They carry the Encrypted
+                    backend model so a read decrypts them, but no showIn* attribute means none of
+                    them is ever rendered as an input: nothing on this screen accepts a key.
+                -->
+                <field id="restricted_key" translate="label" sortOrder="1">
+                    <label>Restricted key</label>
+                    <backend_model>Magento\Config\Model\Config\Backend\Encrypted</backend_model>
+                </field>
+                <field id="publishable_key" translate="label" sortOrder="2">
+                    <label>Publishable key</label>
+                    <backend_model>Magento\Config\Model\Config\Backend\Encrypted</backend_model>
+                </field>
+                <field id="webhook_secret" translate="label" sortOrder="3">
+                    <label>Webhook signing secret</label>
+                    <backend_model>Magento\Config\Model\Config\Backend\Encrypted</backend_model>
+                </field>
+                <!--
+                    These seven print what a Connect proved and what the module stored about the
+                    connection. None shows until a Connect has proved the keys, and showing them
+                    asks nothing of XPay. A row with no label continues the one above it.
+                -->
+                <field id="account_type" translate="label" type="label" sortOrder="4" showInDefault="1">
+                    <label>Account status</label>
+                    <frontend_model>XPayEG\Payment\Block\Adminhtml\System\Config\ConnectionStatusField</frontend_model>
+                </field>
+                <field id="merchant_name" type="label" sortOrder="5" showInDefault="1">
+                    <label/>
+                    <frontend_model>XPayEG\Payment\Block\Adminhtml\System\Config\ConnectionStatusField</frontend_model>
+                </field>
+                <field id="merchant_id" type="label" sortOrder="6" showInDefault="1">
+                    <label/>
+                    <frontend_model>XPayEG\Payment\Block\Adminhtml\System\Config\ConnectionStatusField</frontend_model>
+                </field>
+                <field id="account" translate="label" type="label" sortOrder="7" showInDefault="1">
+                    <label>Account</label>
+                    <frontend_model>XPayEG\Payment\Block\Adminhtml\System\Config\ConnectionStatusField</frontend_model>
+                </field>
+                <field id="payments" translate="label" type="label" sortOrder="8" showInDefault="1">
+                    <label>Payments</label>
+                    <frontend_model>XPayEG\Payment\Block\Adminhtml\System\Config\ConnectionStatusField</frontend_model>
+                </field>
+                <field id="webhook" translate="label" type="label" sortOrder="9" showInDefault="1">
+                    <label>Webhook</label>
+                    <frontend_model>XPayEG\Payment\Block\Adminhtml\System\Config\ConnectionStatusField</frontend_model>
+                </field>
+                <field id="webhook_health" type="label" sortOrder="10" showInDefault="1">
+                    <label/>
+                    <frontend_model>XPayEG\Payment\Block\Adminhtml\System\Config\ConnectionStatusField</frontend_model>
+                </field>
+                <field id="connection_panel" translate="label comment" sortOrder="12" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Connection</label>
+                    <comment><![CDATA[Guides and troubleshooting live at <a href="https://docs.xpay.app" target="_blank" rel="noopener noreferrer">docs.xpay.app</a>.]]></comment>
+                    <frontend_model>XPayEG\Payment\Block\Adminhtml\System\Config\ConnectionPanel</frontend_model>
+                </field>
+                <field id="color_mode" translate="label comment" type="select" sortOrder="15" showInDefault="1" showInWebsite="0" showInStore="0" canRestore="1">
+                    <label>Theme</label>
+                    <comment>Payment fields use the branding from your XPay dashboard. Automatic matches your checkout theme.</comment>
+                    <source_model>XPayEG\Payment\Model\Config\Source\ColorMode</source_model>
+                </field>
+                <field id="diagnostics" translate="label comment" type="select" sortOrder="20" showInDefault="1" showInWebsite="0" showInStore="0" canRestore="1">
+                    <label>Diagnostic logging</label>
+                    <comment>Write redacted diagnostic logs to var/log/xpayeg-YYYY-MM-DD.log. Failures are always recorded either way.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="methods_note" translate="label comment" type="label" sortOrder="30" showInDefault="1">
+                    <label>Payment methods</label>
+                    <comment>Choose which payment methods appear at checkout. Manage available methods in your XPay dashboard.</comment>
+                </field>
+            </group>
+            <group id="xpayeg_card" translate="label comment" type="text" sortOrder="6" showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>XPay card</label>
+                <comment>Pay with your Visa, Mastercard or Meeza card.</comment>
+                <frontend_model>XPayEG\Payment\Block\Adminhtml\System\Config\MethodGroup</frontend_model>
+                <field id="active" translate="label" type="select" sortOrder="1" showInDefault="1" showInWebsite="1" canRestore="1">
+                    <label>Enabled</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="title" translate="label" type="text" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Title</label>
+                </field>
+                <field id="sort_order" translate="label" type="text" sortOrder="100" showInDefault="1" showInWebsite="1">
+                    <label>Sort Order</label>
+                    <frontend_class>validate-number</frontend_class>
+                </field>
+                <field id="min_order_total" translate="label" type="text" sortOrder="98" showInDefault="1" showInWebsite="1">
+                    <label>Minimum Order Total</label>
+                    <validate>validate-number validate-zero-or-greater</validate>
+                </field>
+                <field id="max_order_total" translate="label" type="text" sortOrder="99" showInDefault="1" showInWebsite="1">
+                    <label>Maximum Order Total</label>
+                    <validate>validate-number validate-zero-or-greater</validate>
+                </field>
+            </group>
+            <group id="xpayeg_valu" translate="label comment" type="text" sortOrder="7" showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>XPay ValU</label>
+                <comment>Split your payment into installments with ValU.</comment>
+                <frontend_model>XPayEG\Payment\Block\Adminhtml\System\Config\MethodGroup</frontend_model>
+                <field id="active" translate="label" type="select" sortOrder="1" showInDefault="1" showInWebsite="1" canRestore="1">
+                    <label>Enabled</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="title" translate="label" type="text" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Title</label>
+                </field>
+                <field id="sort_order" translate="label" type="text" sortOrder="100" showInDefault="1" showInWebsite="1">
+                    <label>Sort Order</label>
+                    <frontend_class>validate-number</frontend_class>
+                </field>
+                <field id="min_order_total" translate="label" type="text" sortOrder="98" showInDefault="1" showInWebsite="1">
+                    <label>Minimum Order Total</label>
+                    <validate>validate-number validate-zero-or-greater</validate>
+                </field>
+                <field id="max_order_total" translate="label" type="text" sortOrder="99" showInDefault="1" showInWebsite="1">
+                    <label>Maximum Order Total</label>
+                    <validate>validate-number validate-zero-or-greater</validate>
+                </field>
+            </group>
+            <group id="xpayeg_fawry" translate="label comment" type="text" sortOrder="8" showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>XPay Fawry</label>
+                <comment>Get a reference code and pay at any Fawry point or in the app.</comment>
+                <frontend_model>XPayEG\Payment\Block\Adminhtml\System\Config\MethodGroup</frontend_model>
+                <field id="active" translate="label" type="select" sortOrder="1" showInDefault="1" showInWebsite="1" canRestore="1">
+                    <label>Enabled</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="title" translate="label" type="text" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Title</label>
+                </field>
+                <field id="sort_order" translate="label" type="text" sortOrder="100" showInDefault="1" showInWebsite="1">
+                    <label>Sort Order</label>
+                    <frontend_class>validate-number</frontend_class>
+                </field>
+                <field id="min_order_total" translate="label" type="text" sortOrder="98" showInDefault="1" showInWebsite="1">
+                    <label>Minimum Order Total</label>
+                    <validate>validate-number validate-zero-or-greater</validate>
+                </field>
+                <field id="max_order_total" translate="label" type="text" sortOrder="99" showInDefault="1" showInWebsite="1">
+                    <label>Maximum Order Total</label>
+                    <validate>validate-number validate-zero-or-greater</validate>
+                </field>
+            </group>
+            <group id="xpayeg_apple_pay" translate="label comment" type="text" sortOrder="9" showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>XPay Apple Pay</label>
+                <comment>Pay securely with Apple Pay.</comment>
+                <frontend_model>XPayEG\Payment\Block\Adminhtml\System\Config\MethodGroup</frontend_model>
+                <field id="active" translate="label" type="select" sortOrder="1" showInDefault="1" showInWebsite="1" canRestore="1">
+                    <label>Enabled</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment model="XPayEG\Payment\Model\Config\ApplePaySetupComment"/>
+                </field>
+                <field id="title" translate="label" type="text" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Title</label>
+                </field>
+                <!--
+                    The two rows below print facts the module has already stored, so showing this
+                    page asks nothing of XPay or of the store's own address. The setup sentences
+                    are printed by the comment of the Enabled field.
+                -->
+                <field id="dashboard_status" translate="label" type="label" sortOrder="11" showInDefault="1">
+                    <label>XPay dashboard setup</label>
+                    <frontend_model>XPayEG\Payment\Block\Adminhtml\System\Config\ApplePaySetupField</frontend_model>
+                </field>
+                <field id="domain_status" translate="label" type="label" sortOrder="12" showInDefault="1">
+                    <label>Domain verification file</label>
+                    <frontend_model>XPayEG\Payment\Block\Adminhtml\System\Config\ApplePaySetupField</frontend_model>
+                </field>
+                <field id="sort_order" translate="label" type="text" sortOrder="100" showInDefault="1" showInWebsite="1">
+                    <label>Sort Order</label>
+                    <frontend_class>validate-number</frontend_class>
+                </field>
+                <field id="min_order_total" translate="label" type="text" sortOrder="98" showInDefault="1" showInWebsite="1">
+                    <label>Minimum Order Total</label>
+                    <validate>validate-number validate-zero-or-greater</validate>
+                </field>
+                <field id="max_order_total" translate="label" type="text" sortOrder="99" showInDefault="1" showInWebsite="1">
+                    <label>Maximum Order Total</label>
+                    <validate>validate-number validate-zero-or-greater</validate>
+                </field>
+                <field id="domain_file" translate="label comment" type="file" sortOrder="20" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Upload the file</label>
+                    <comment>Save Config to check the setup again.</comment>
+                    <backend_model>XPayEG\Payment\Model\Config\Backend\AppleDomainFileUpload</backend_model>
+                    <frontend_model>XPayEG\Payment\Block\Adminhtml\System\Config\AppleDomainFileField</frontend_model>
+                </field>
+            </group>
+        </section>
+    </system>
+</config>

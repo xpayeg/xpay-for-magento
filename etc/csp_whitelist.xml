@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ The hosted checkout script and its iframe load from XPay's checkout app; the
+ browser calls XPay's API directly for status polling. A payment action opens
+ in an overlay frame the SDK adds to the page, from one of three places: the
+ 3-D Secure challenge from XPay's vault host, the Fawry voucher from the
+ checkout app, and a provider's own page from the provider's host. For ValU
+ that page is PayTabs' hosted payment page, and its return leg passes through
+ XPay's API host before it lands on the checkout app, so all four hosts are
+ listed here as frame sources. XPay's checkout script also adds Apple's Apple
+ Pay script to the page from applepay.cdn-apple.com; the script, the frame it
+ shows its payment window in and the font of its button all load from that
+ host, so it is listed for scripts, frames and fonts.
+-->
+<csp_whitelist xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+               xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Csp:etc/csp_whitelist.xsd">
+    <policies>
+        <policy id="script-src">
+            <values>
+                <value id="xpayeg_checkout" type="host">checkout.xpay.app</value>
+                <value id="xpayeg_apple_cdn" type="host">applepay.cdn-apple.com</value>
+            </values>
+        </policy>
+        <policy id="frame-src">
+            <values>
+                <value id="xpayeg_checkout" type="host">checkout.xpay.app</value>
+                <value id="xpayeg_vault" type="host">vault.xpay.app</value>
+                <value id="xpayeg_paytabs" type="host">secure-egypt.paytabs.com</value>
+                <value id="xpayeg_api" type="host">api.xpay.app</value>
+                <value id="xpayeg_apple_cdn" type="host">applepay.cdn-apple.com</value>
+            </values>
+        </policy>
+        <policy id="font-src">
+            <values>
+                <value id="xpayeg_apple_cdn" type="host">applepay.cdn-apple.com</value>
+            </values>
+        </policy>
+        <policy id="connect-src">
+            <values>
+                <value id="xpayeg_api" type="host">api.xpay.app</value>
+                <value id="xpayeg_checkout" type="host">checkout.xpay.app</value>
+            </values>
+        </policy>
+    </policies>
+</csp_whitelist>

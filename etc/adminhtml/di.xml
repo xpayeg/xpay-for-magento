@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <!--
+        Lists an XPay payment method's group on the Payment Methods screen only when the
+        connected account can charge that method, and shows a wallet's Enabled field disabled
+        while its setup is incomplete. The readers are proxies because every element of every
+        configuration page asks the visibility checks, and most pages never need them.
+    -->
+    <type name="Magento\Config\Model\Config\Structure\ElementVisibilityComposite">
+        <arguments>
+            <argument name="visibility" xsi:type="array">
+                <item name="xpayegMethodGroups" xsi:type="object">XPayEG\Payment\Model\Config\MethodGroupVisibility</item>
+            </argument>
+        </arguments>
+    </type>
+    <type name="XPayEG\Payment\Model\Config\MethodGroupVisibility">
+        <arguments>
+            <argument name="accountFacts" xsi:type="object">XPayEG\Payment\Service\AccountFacts\Proxy</argument>
+            <argument name="walletReadiness" xsi:type="object">XPayEG\Payment\Service\WalletReadiness\Proxy</argument>
+        </arguments>
+    </type>
+</config>

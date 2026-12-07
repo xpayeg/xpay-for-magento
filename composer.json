@@ -1,0 +1,31 @@
+{
+    "name": "xpayeg/module-payment",
+    "description": "XPay payment gateway for Magento Open Source and Adobe Commerce.",
+    "type": "magento2-module",
+    "license": "OSL-3.0",
+    "version": "1.0.0",
+    "require": {
+        "php": "~8.1.0||~8.2.0||~8.3.0||~8.4.0||~8.5.0",
+        "magento/module-payment": "^100.4.6",
+        "magento/module-sales": "^103.0.6",
+        "magento/module-quote": "^101.2.6",
+        "magento/module-checkout": "^100.4.6",
+        "magento/module-config": "^101.2.6",
+        "magento/module-backend": "^102.0.6",
+        "magento/module-store": "^101.1.6",
+        "magento/module-customer": "^103.0.6",
+        "magento/module-csp": "^100.4.5",
+        "magento/module-directory": "^100.4.6",
+        "magento/module-eav": "^102.1.6",
+        "magento/framework": "^103.0.6",
+        "guzzlehttp/guzzle": "^7.3"
+    },
+    "autoload": {
+        "files": [
+            "registration.php"
+        ],
+        "psr-4": {
+            "XPayEG\\Payment\\": ""
+        }
+    }
+}

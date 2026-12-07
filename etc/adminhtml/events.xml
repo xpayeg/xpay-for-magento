@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Event/etc/events.xsd">
+    <event name="backend_auth_user_login_success">
+        <observer name="xpayeg_check_subscribed_events_after_upgrade" instance="XPayEG\Payment\Observer\CheckSubscribedEventsAfterUpgrade" />
+    </event>
+    <event name="admin_system_config_changed_section_payment">
+        <observer name="xpayeg_refresh_account_after_config_save" instance="XPayEG\Payment\Observer\RefreshAccountAfterConfigSave" />
+    </event>
+</config>

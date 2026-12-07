@@ -1,0 +1,92 @@
+<?php
+/**
+ * @var \XPayEG\Payment\Block\Adminhtml\System\Config\ConnectionPanel $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+// The panel sits inside the configuration page's own form, so a button cannot carry a form of its
+// own: mage/dataPost posts the action from a form it appends to the page body, with the page's
+// form key added. The module binds itself to the document when it loads, so it is only loaded
+// here; an instance of its own on the panel would post every click twice. A button given a
+// confirmation makes mage/dataPost ask in Magento's own confirm dialog and post only once the
+// merchant agrees. A disabled button carries no post data, so nothing binds it. The buttons that
+// start a Connect carry data-xpayeg-connect, and Reconfigure webhook carries
+// data-xpayeg-reconfigure: a small module of its own, initialised on the panel, disables such a
+// button when it is clicked, and a Connect button also reads Connecting while the page goes to
+// XPay.
+$renderButton = static function (
+    string $url,
+    string $label,
+    ?string $confirmation = null,
+    bool $disabled = false,
+    string $marker = ''
+) use ($escaper): void {
+    if ($disabled) {
+        ?>
+        <button type="button" class="scalable" disabled="disabled"><?= $escaper->escapeHtml($label) ?></button>
+        <?php
+        return;
+    }
+    $data = null === $confirmation
+        ? new \stdClass()
+        : ['confirmation' => true, 'confirmationMessage' => $confirmation];
+    $post = json_encode(['action' => $url, 'data' => $data], JSON_THROW_ON_ERROR);
+    $markerAttribute = '' === $marker ? '' : ' ' . $marker;
+    ?>
+    <button type="button" class="scalable"<?= /* @noEscape */ $markerAttribute ?> data-post="<?= $escaper->escapeHtmlAttr($post) ?>"><?= $escaper->escapeHtml($label) ?></button>
+    <?php
+};
+$httpsReady = $block->isHttpsReady();
+?>
+<div id="xpayeg-connection-panel">
+    <script type="text/x-magento-init">{"*": {"mage/dataPost": {}}}</script>
+    <script type="text/x-magento-init">{"#xpayeg-connection-panel": {"XPayEG_Payment/js/connect-buttons": {}}}</script>
+    <p><img src="<?= $escaper->escapeUrl($block->xpayIconUrl()) ?>" width="28" height="28" alt="XPay"> <a href="<?= $escaper->escapeUrl($block->dashboardUrl()) ?>" target="_blank" rel="noopener noreferrer"><?= $escaper->escapeHtml(__('Open XPay dashboard')) ?> &#8599;</a></p>
+
+    <?php if (!$block->isConnected()): ?>
+        <p><img src="<?= $escaper->escapeUrl($block->xpayMarkUrl()) ?>" width="53" height="32" alt="XPay"></p>
+        <p><strong><?= $escaper->escapeHtml(__('Start accepting payments')) ?></strong></p>
+        <p><?= $escaper->escapeHtml(__('Connect your XPay account to start accepting payments. Setup is automatic, and card details never touch your server.')) ?></p>
+        <p>
+            <?php $renderButton($block->startUrl(), (string) __('Connect with XPay'), null, !$httpsReady, 'data-xpayeg-connect'); ?>
+            <?= $escaper->escapeHtml(__('Starts in test mode. Nothing goes live until you switch it yourself.')) ?>
+        </p>
+        <p>
+            <?php foreach ($block->methodMarks() as $mark): ?>
+                <img src="<?= $escaper->escapeUrl($mark['url']) ?>" width="<?= (int) $mark['width'] ?>" height="<?= (int) $mark['height'] ?>" alt="<?= $escaper->escapeHtmlAttr($mark['alt']) ?>">
+            <?php endforeach; ?>
+        </p>
+    <?php else: ?>
+        <p aria-hidden="true"><img src="<?= $escaper->escapeUrl($block->storeIconUrl()) ?>" width="48" height="48" alt=""> <svg width="50" height="48" viewBox="0 0 50 48" focusable="false"><line x1="2" y1="24" x2="48" y2="24" stroke="#949494" stroke-dasharray="4 3"/><circle cx="2" cy="24" r="2" fill="#949494"/><circle cx="48" cy="24" r="2" fill="#949494"/></svg> <img src="<?= $escaper->escapeUrl($block->xpayIconUrl()) ?>" width="48" height="48" alt=""></p>
+        <p><strong><?= $escaper->escapeHtml($block->isLive() ? __('Connect with XPay in live mode') : __('Connect with XPay in test mode')) ?></strong></p>
+        <p><?= $escaper->escapeHtml(__('Connect your XPay account. Payment methods and order updates are set up automatically.')) ?></p>
+
+        <?php if ($block->isLive()): ?>
+            <?php $renderButton($block->goLiveUrl(), (string) __('Connect live account'), null, !$httpsReady, 'data-xpayeg-connect'); ?>
+            <?php $renderButton($block->startUrl(), (string) __('Switch to a test account'), null, !$httpsReady, 'data-xpayeg-connect'); ?>
+        <?php else: ?>
+            <?php $renderButton($block->startUrl(), (string) __('Connect test account'), null, !$httpsReady, 'data-xpayeg-connect'); ?>
+            <?php $renderButton($block->goLiveUrl(), (string) __('Go live'), null, !$httpsReady, 'data-xpayeg-connect'); ?>
+        <?php endif; ?>
+        <?php $renderButton($block->refreshAccountUrl(), (string) __('Refresh account details')); ?>
+        <?php $renderButton($block->reconfigureWebhookUrl(), (string) __('Reconfigure webhook'), null, false, 'data-xpayeg-reconfigure'); ?>
+        <?php
+        $renderButton(
+            $block->disconnectUrl(),
+            (string) __('Disconnect'),
+            (string) __('Disconnect this account? Its keys are removed from this store and its webhook endpoint is deleted at XPay. Payments stop until you connect again.')
+        );
+        ?>
+    <?php endif; ?>
+
+    <?php if (!$httpsReady): ?>
+        <p><?= $escaper->escapeHtml(__('Connecting needs your site served over HTTPS.')) ?></p>
+    <?php endif; ?>
+
+    <?php if ($block->isConnected()): ?>
+        <?php if ($block->isWebhookConfigured()): ?>
+            <p><?= $escaper->escapeHtml(__('Your webhook endpoint is set up. Events are sent to: %1.', $block->webhookUrl())) ?></p>
+        <?php else: ?>
+            <p><?= $escaper->escapeHtml(__('Webhook events will be sent to: %1.', $block->webhookUrl())) ?></p>
+        <?php endif; ?>
+    <?php endif; ?>
+</div>

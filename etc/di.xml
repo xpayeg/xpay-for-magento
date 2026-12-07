@@ -1,0 +1,190 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <preference for="XPayEG\Payment\XPay\EventSinkInterface" type="XPayEG\Payment\Logger\EventSink" />
+    <preference for="XPayEG\Payment\XPay\Http\HttpTransportInterface" type="XPayEG\Payment\Model\Http\GuzzleTransport" />
+
+    <!--
+        One Monolog logger for the whole module, writing only through Logger\Handler. Every
+        Magento-free service reaches it through EventSinkInterface, and nothing constructs it
+        directly.
+    -->
+    <virtualType name="XPayEG\Payment\Logger\Logger" type="Magento\Framework\Logger\Monolog">
+        <arguments>
+            <argument name="name" xsi:type="string">xpayeg</argument>
+            <argument name="handlers" xsi:type="array">
+                <item name="system" xsi:type="object">XPayEG\Payment\Logger\Handler</item>
+            </argument>
+        </arguments>
+    </virtualType>
+
+    <type name="XPayEG\Payment\Logger\EventSink">
+        <arguments>
+            <argument name="logger" xsi:type="object">XPayEG\Payment\Logger\Logger</argument>
+        </arguments>
+    </type>
+
+    <!--
+        The checkout listing and the config provider build AccountFacts on every method listing,
+        and only the merchant's Refresh account details action reaches the webhook configurator,
+        so it is injected through a generated proxy, as core injects a rarely used dependency.
+        The domain check requests the store's own address and only Refresh account details and the
+        section save reach it.
+    -->
+    <type name="XPayEG\Payment\Service\AccountFacts">
+        <arguments>
+            <argument name="webhookConfigurator" xsi:type="object">XPayEG\Payment\Service\Webhook\WebhookConfigurator\Proxy</argument>
+            <argument name="appleDomain" xsi:type="object">XPayEG\Payment\Service\AppleDomain\Proxy</argument>
+        </arguments>
+    </type>
+
+    <!--
+        The availability observer runs for every payment method of the store, and only a wallet
+        needs its readiness, so it is injected through a generated proxy.
+    -->
+    <type name="XPayEG\Payment\Observer\PaymentMethodIsActive">
+        <arguments>
+            <argument name="walletReadiness" xsi:type="object">XPayEG\Payment\Service\WalletReadiness\Proxy</argument>
+        </arguments>
+    </type>
+
+    <!--
+        The three credential paths are declared sensitive, as core's payment modules declare their
+        credentials, so a configuration dump leaves them out of app/etc/config.php: a value there
+        would be read before the one saved in the database.
+    -->
+    <type name="Magento\Config\Model\Config\TypePool">
+        <arguments>
+            <argument name="sensitive" xsi:type="array">
+                <item name="payment/xpayeg/restricted_key" xsi:type="string">1</item>
+                <item name="payment/xpayeg/publishable_key" xsi:type="string">1</item>
+                <item name="payment/xpayeg/webhook_secret" xsi:type="string">1</item>
+            </argument>
+        </arguments>
+    </type>
+
+    <!--
+        The four XPay payment methods share one command pool: initialize places the order with
+        no gateway call, and refund is the credit memo's own Refund button. None of the four can
+        authorize, capture or void yet.
+    -->
+    <virtualType name="XPayEG\Payment\Gateway\CommandPool" type="Magento\Payment\Gateway\Command\CommandPool">
+        <arguments>
+            <argument name="commands" xsi:type="array">
+                <item name="initialize" xsi:type="string">XPayEG\Payment\Gateway\Command\InitializeCommand</item>
+                <item name="refund" xsi:type="string">XPayEG\Payment\Gateway\Command\RefundCommand</item>
+            </argument>
+        </arguments>
+    </virtualType>
+
+    <!-- Card -->
+    <virtualType name="XPayEG\Payment\Gateway\CardConfig" type="Magento\Payment\Gateway\Config\Config">
+        <arguments>
+            <argument name="methodCode" xsi:type="string">xpayeg_card</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="XPayEG\Payment\Gateway\CardValueHandler" type="Magento\Payment\Gateway\Config\ConfigValueHandler">
+        <arguments>
+            <argument name="configInterface" xsi:type="object">XPayEG\Payment\Gateway\CardConfig</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="XPayEG\Payment\Gateway\CardValueHandlerPool" type="Magento\Payment\Gateway\Config\ValueHandlerPool">
+        <arguments>
+            <argument name="handlers" xsi:type="array">
+                <item name="default" xsi:type="string">XPayEG\Payment\Gateway\CardValueHandler</item>
+            </argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="XPayEG\Payment\Gateway\CardAdapter" type="Magento\Payment\Model\Method\Adapter">
+        <arguments>
+            <argument name="code" xsi:type="string">xpayeg_card</argument>
+            <argument name="formBlockType" xsi:type="string">Magento\Payment\Block\Form</argument>
+            <argument name="infoBlockType" xsi:type="string">XPayEG\Payment\Block\Info</argument>
+            <argument name="valueHandlerPool" xsi:type="object">XPayEG\Payment\Gateway\CardValueHandlerPool</argument>
+            <argument name="commandPool" xsi:type="object">XPayEG\Payment\Gateway\CommandPool</argument>
+        </arguments>
+    </virtualType>
+
+    <!-- ValU -->
+    <virtualType name="XPayEG\Payment\Gateway\ValuConfig" type="Magento\Payment\Gateway\Config\Config">
+        <arguments>
+            <argument name="methodCode" xsi:type="string">xpayeg_valu</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="XPayEG\Payment\Gateway\ValuValueHandler" type="Magento\Payment\Gateway\Config\ConfigValueHandler">
+        <arguments>
+            <argument name="configInterface" xsi:type="object">XPayEG\Payment\Gateway\ValuConfig</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="XPayEG\Payment\Gateway\ValuValueHandlerPool" type="Magento\Payment\Gateway\Config\ValueHandlerPool">
+        <arguments>
+            <argument name="handlers" xsi:type="array">
+                <item name="default" xsi:type="string">XPayEG\Payment\Gateway\ValuValueHandler</item>
+            </argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="XPayEG\Payment\Gateway\ValuAdapter" type="Magento\Payment\Model\Method\Adapter">
+        <arguments>
+            <argument name="code" xsi:type="string">xpayeg_valu</argument>
+            <argument name="formBlockType" xsi:type="string">Magento\Payment\Block\Form</argument>
+            <argument name="infoBlockType" xsi:type="string">XPayEG\Payment\Block\Info</argument>
+            <argument name="valueHandlerPool" xsi:type="object">XPayEG\Payment\Gateway\ValuValueHandlerPool</argument>
+            <argument name="commandPool" xsi:type="object">XPayEG\Payment\Gateway\CommandPool</argument>
+        </arguments>
+    </virtualType>
+
+    <!-- Fawry -->
+    <virtualType name="XPayEG\Payment\Gateway\FawryConfig" type="Magento\Payment\Gateway\Config\Config">
+        <arguments>
+            <argument name="methodCode" xsi:type="string">xpayeg_fawry</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="XPayEG\Payment\Gateway\FawryValueHandler" type="Magento\Payment\Gateway\Config\ConfigValueHandler">
+        <arguments>
+            <argument name="configInterface" xsi:type="object">XPayEG\Payment\Gateway\FawryConfig</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="XPayEG\Payment\Gateway\FawryValueHandlerPool" type="Magento\Payment\Gateway\Config\ValueHandlerPool">
+        <arguments>
+            <argument name="handlers" xsi:type="array">
+                <item name="default" xsi:type="string">XPayEG\Payment\Gateway\FawryValueHandler</item>
+            </argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="XPayEG\Payment\Gateway\FawryAdapter" type="Magento\Payment\Model\Method\Adapter">
+        <arguments>
+            <argument name="code" xsi:type="string">xpayeg_fawry</argument>
+            <argument name="formBlockType" xsi:type="string">Magento\Payment\Block\Form</argument>
+            <argument name="infoBlockType" xsi:type="string">XPayEG\Payment\Block\Info</argument>
+            <argument name="valueHandlerPool" xsi:type="object">XPayEG\Payment\Gateway\FawryValueHandlerPool</argument>
+            <argument name="commandPool" xsi:type="object">XPayEG\Payment\Gateway\CommandPool</argument>
+        </arguments>
+    </virtualType>
+
+    <!-- Apple Pay -->
+    <virtualType name="XPayEG\Payment\Gateway\ApplePayConfig" type="Magento\Payment\Gateway\Config\Config">
+        <arguments>
+            <argument name="methodCode" xsi:type="string">xpayeg_apple_pay</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="XPayEG\Payment\Gateway\ApplePayValueHandler" type="Magento\Payment\Gateway\Config\ConfigValueHandler">
+        <arguments>
+            <argument name="configInterface" xsi:type="object">XPayEG\Payment\Gateway\ApplePayConfig</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="XPayEG\Payment\Gateway\ApplePayValueHandlerPool" type="Magento\Payment\Gateway\Config\ValueHandlerPool">
+        <arguments>
+            <argument name="handlers" xsi:type="array">
+                <item name="default" xsi:type="string">XPayEG\Payment\Gateway\ApplePayValueHandler</item>
+            </argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="XPayEG\Payment\Gateway\ApplePayAdapter" type="Magento\Payment\Model\Method\Adapter">
+        <arguments>
+            <argument name="code" xsi:type="string">xpayeg_apple_pay</argument>
+            <argument name="formBlockType" xsi:type="string">Magento\Payment\Block\Form</argument>
+            <argument name="infoBlockType" xsi:type="string">XPayEG\Payment\Block\Info</argument>
+            <argument name="valueHandlerPool" xsi:type="object">XPayEG\Payment\Gateway\ApplePayValueHandlerPool</argument>
+            <argument name="commandPool" xsi:type="object">XPayEG\Payment\Gateway\CommandPool</argument>
+        </arguments>
+    </virtualType>
+</config>
