@@ -20,6 +20,13 @@ use XPayEG\Payment\XPay\Registry\Hosts;
 class ApiClient
 {
     /**
+     * The XPay API version this module is written for. Sent on every request and set on the
+     * webhook endpoint it creates, so what the module reads never changes when the merchant
+     * upgrades their account's API version.
+     */
+    public const API_VERSION = '2026-06-01';
+
+    /**
      * Request timeout for writes and background reads.
      */
     public const WRITE_TIMEOUT_SECONDS = 30;
@@ -244,6 +251,7 @@ class ApiClient
             'Authorization' => 'Bearer ' . $this->apiKey,
             'Content-Type' => 'application/json',
             'User-Agent' => $this->userAgent,
+            'X-API-Version' => self::API_VERSION,
         ];
 
         $bodyless = in_array($method, ['GET', 'DELETE'], true);
@@ -300,5 +308,22 @@ class ApiClient
         $hasErrorBody = is_array($json) && isset($json['error']) && is_array($json['error']);
         $errorBody = $hasErrorBody ? $json['error'] : [];
         throw ApiException::fromApiResponse($errorBody, $response->status);
+    }
+
+    /**
+     * The event's API version when it is dated and not this module's own. Only an endpoint
+     * without the module's version (added by hand in the XPay dashboard, or not yet replaced
+     * after an update) sends another one. Events sent before XPay dated its versions carry no
+     * date and are not flagged.
+     *
+     * @param array<string,mixed> $event Verified event envelope.
+     */
+    public static function foreignApiVersion(array $event): ?string
+    {
+        $version = $event['api_version'] ?? null;
+        if (!is_string($version) || 1 !== preg_match('/^\d{4}-\d{2}-\d{2}$/', $version)) {
+            return null;
+        }
+        return self::API_VERSION === $version ? null : $version;
     }
 }

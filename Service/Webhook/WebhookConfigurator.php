@@ -91,6 +91,7 @@ class WebhookConfigurator
                 'url' => $url,
                 'enabledEvents' => EventNames::SUBSCRIBED,
                 'description' => 'Magento (' . $this->apiClientBuilder->defaultStoreSecureBaseUrl() . ')',
+                'apiVersion' => ApiClient::API_VERSION,
             ],
             IdempotencyKey::webhook((string) time())
         );
@@ -234,9 +235,9 @@ class WebhookConfigurator
     }
 
     /**
-     * Best-effort: bring the stored endpoint's subscribed events back in step with this version's
-     * list, recreating the endpoint only when the platform's own copy actually differs. Runs once
-     * per module version, after an administrator signs in.
+     * Best-effort: bring the stored endpoint's subscribed events and API version back in step
+     * with this version's, recreating the endpoint only when the platform's own copy actually
+     * differs. Runs once per module version, after an administrator signs in.
      *
      * @param string $apiKey The currently configured key.
      */
@@ -269,7 +270,10 @@ class WebhookConfigurator
 
         $current = $this->sortedStrings(is_array($existing['enabledEvents'] ?? null) ? $existing['enabledEvents'] : []);
         $desired = $this->sortedStrings(EventNames::SUBSCRIBED);
-        if ($current === $desired) {
+        // An endpoint without this version (null: it follows the account's) would change shape
+        // when the merchant upgrades.
+        $version = $existing['apiVersion'] ?? null;
+        if ($current === $desired && ApiClient::API_VERSION === $version) {
             return;
         }
 

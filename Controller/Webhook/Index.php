@@ -24,6 +24,7 @@ use XPayEG\Payment\Service\OrderSync\OrderSync;
 use XPayEG\Payment\Service\OrderSync\PaymentFacts;
 use XPayEG\Payment\Service\OrderSync\Transitions;
 use XPayEG\Payment\Service\Refund\RefundMirror;
+use XPayEG\Payment\XPay\ApiClient;
 use XPayEG\Payment\XPay\ApiException;
 use XPayEG\Payment\XPay\EventSinkInterface;
 use XPayEG\Payment\XPay\Lifecycle;
@@ -147,6 +148,15 @@ class Index implements HttpPostActionInterface, CsrfAwareActionInterface
         $type = $event['type'];
         $eventId = isset($event['id']) && is_string($event['id']) ? $event['id'] : '';
         $this->events->event('webhook.received', ['event_id' => $eventId, 'event_type' => $type]);
+
+        $foreignVersion = ApiClient::foreignApiVersion($event);
+        if (null !== $foreignVersion) {
+            // The event is still applied; the log says why a status may not have matched.
+            $this->events->error('webhook.api_version_mismatch', [
+                'event_id' => $eventId,
+                'api_version' => $foreignVersion,
+            ]);
+        }
 
         if (!in_array($type, EventNames::SUBSCRIBED, true)) {
             return $this->json(200, ['received' => true]);
